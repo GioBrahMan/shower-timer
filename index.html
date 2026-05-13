@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shower Flow Timer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #07111f;
+      color: #f5f7fb;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #a7b4c5;
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #0f1b2d;
+      border: 1px solid #1f2f46;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: 1.25rem;
+    }
+
+    label {
+      display: block;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #26384f;
+      background: #07111f;
+      color: white;
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .day-btn {
+      border: 1px solid #26384f;
+      background: #07111f;
+      color: #cbd5e1;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .day-btn.active {
+      background: #0ea5e9;
+      color: #00111f;
+      border-color: #38bdf8;
+      font-weight: bold;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: bold;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: #38bdf8;
+      color: #00111f;
+      width: 100%;
+    }
+
+    .secondary {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .danger {
+      background: #7f1d1d;
+      color: #fee2e2;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      background: #07111f;
+      border: 1px solid #26384f;
+      padding: 14px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .step-info strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step-info span {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      display: block;
+      line-height: 1.4;
+    }
+
+    .voice-preview {
+      margin-top: 5px;
+      color: #7dd3fc !important;
+    }
+
+    .step-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .small-btn {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .total {
+      color: #7dd3fc;
+      margin: 14px 0;
+      font-weight: bold;
+    }
+
+    .timer {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .current-step {
+      color: #7dd3fc;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .countdown {
+      font-size: 4rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .progress-wrap {
+      height: 12px;
+      background: #07111f;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid #26384f;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.3s linear;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      color: #94a3b8;
+      line-height: 1.5;
+      padding: 14px;
+      border: 1px dashed #334155;
+      border-radius: 14px;
+    }
+
+    .today-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #082f49;
+      color: #7dd3fc;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .hint {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-top: -8px;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .countdown {
+        font-size: 3.2rem;
+      }
+
+      .step {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .step-actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <p class="eyebrow">Shower Flow</p>
+      <h1>Build Your Shower Routine</h1>
+      <p class="subtitle">
+        Create your own shower timer with custom steps, custom days, beeps, and voice notes so you know exactly what to do next.
+      </p>
+      <div class="today-badge" id="todayBadge"></div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Add Routine Step</h2>
+
+        <label for="stepName">Step Name</label>
+        <input id="stepName" type="text" placeholder="Example: Conditioner" />
+
+        <label for="voiceNote">Voice Note</label>
+        <input id="voiceNote" type="text" placeholder="Example: Apply conditioner and let it sit for 3 minutes." />
+        <p class="hint">The app will read this out loud when this step starts.</p>
+
+        <div class="time-row">
+          <div>
+            <label for="minutes">Minutes</label>
+            <input id="minutes" type="number" min="0" value="1" />
+          </div>
+
+          <div>
+            <label for="seconds">Seconds</label>
+            <input id="seconds" type="number" min="0" max="59" value="0" />
+          </div>
+        </div>
+
+        <label>Which days should this step run?</label>
+        <div class="days" id="dayButtons"></div>
+
+        <button class="primary" onclick="addStep()">Add Step</button>
+      </section>
+
+      <section class="card">
+        <h2>Your Routine</h2>
+        <div class="steps" id="stepsList"></div>
+        <p class="total" id="totalTime">Total: 0:00</p>
+
+        <div class="controls">
+          <button class="secondary" onclick="loadTodayRoutine()">Load Today</button>
+          <button class="danger" onclick="clearRoutine()">Clear All</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card timer">
+      <p class="current-step" id="currentStep">No routine loaded</p>
+      <div class="countdown" id="countdown">00:00</div>
+
+      <div class="progress-wrap">
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" onclick="startTimer()">Start</button>
+        <button class="secondary" onclick="pauseTimer()">Pause</button>
+        <button class="secondary" onclick="resetTimer()">Reset</button>
+        <button class="secondary" onclick="testSound()">Test Sound</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    let routine = JSON.parse(localStorage.getItem("showerRoutine")) || [];
+    let selectedDays = [...days];
+
+    let activeRoutine = [];
+    let currentIndex = 0;
+    let remainingSeconds = 0;
+    let totalRoutineSeconds = 0;
+    let completedSeconds = 0;
+    let timer = null;
+    let isRunning = false;
+
+    const stepNameInput = document.getElementById("stepName");
+    const voiceNoteInput = document.getElementById("voiceNote");
+    const minutesInput = document.getElementById("minutes");
+    const secondsInput = document.getElementById("seconds");
+    const dayButtons = document.getElementById("dayButtons");
+    const stepsList = document.getElementById("stepsList");
+    const totalTimeEl = document.getElementById("totalTime");
+    const currentStepEl = document.getElementById("currentStep");
+    const countdownEl = document.getElementById("countdown");
+    const progressEl = document.getElementById("progress");
+    const todayBadge = document.getElementById("todayBadge");
+
+    function init() {
+      renderDayButtons();
+      renderRoutine();
+      setTodayBadge();
+      loadTodayRoutine();
+    }
+
+    function setTodayBadge() {
+      const today = days[new Date().getDay()];
+      todayBadge.textContent = `Today: ${today}`;
+    }
+
+    function renderDayButtons() {
+      dayButtons.innerHTML = "";
+
+      days.forEach(day => {
+        const button = document.createElement("button");
+        button.className = "day-btn active";
+        button.textContent = day;
+
+        button.onclick = () => {
+          if (selectedDays.includes(day)) {
+            selectedDays = selectedDays.filter(d => d !== day);
+            button.classList.remove("active");
+          } else {
+            selectedDays.push(day);
+            button.classList.add("active");
+          }
+        };
+
+        dayButtons.appendChild(button);
+      });
+    }
+
+    function addStep() {
+      const name = stepNameInput.value.trim();
+      const voiceNote = voiceNoteInput.value.trim();
+      const minutes = Number(minutesInput.value) || 0;
+      const seconds = Number(secondsInput.value) || 0;
+      const duration = minutes * 60 + seconds;
+
+      if (!name) {
+        alert("Please enter a step name.");
+        return;
+      }
+
+      if (duration <= 0) {
+        alert("Please enter a duration.");
+        return;
+      }
+
+      if (selectedDays.length === 0) {
+        alert("Please select at least one day.");
+        return;
+      }
+
+      const step = {
+        id: Date.now(),
+        name,
+        voiceNote,
+        duration,
+        days: [...selectedDays]
+      };
+
+      routine.push(step);
+      saveRoutine();
+      renderRoutine();
+      loadTodayRoutine();
+
+      stepNameInput.value = "";
+      voiceNoteInput.value = "";
+      minutesInput.value = 1;
+      secondsInput.value = 0;
+    }
+
+    function renderRoutine() {
+      stepsList.innerHTML = "";
+
+      if (routine.length === 0) {
+        stepsList.innerHTML = `
+          <div class="empty">
+            No steps yet. Add your shower steps like shampoo, conditioner, face wash, body scrub, rinse, or anything else.
+          </div>
+        `;
+        totalTimeEl.textContent = "Total: 0:00";
+        return;
+      }
+
+      let total = 0;
+
+      routine.forEach((step, index) => {
+        total += step.duration;
+
+        const div = document.createElement("div");
+        div.className = "step";
+
+        div.innerHTML = `
+          <div class="step-info">
+            <strong>${index + 1}. ${step.name}</strong>
+            <span>${formatTime(step.duration)} · ${step.days.join(", ")}</span>
+            ${
+              step.voiceNote
+                ? `<span class="voice-preview">Voice: ${escapeHTML(step.voiceNote)}</span>`
+                : `<span class="voice-preview">Voice: ${escapeHTML(step.name)}</span>`
+            }
+          </div>
+
+          <div class="step-actions">
+            <button class="small-btn secondary" onclick="previewStep(${index})">Preview</button>
+            <button class="small-btn secondary" onclick="moveStep(${index}, -1)">↑</button>
+            <button class="small-btn secondary" onclick="moveStep(${index}, 1)">↓</button>
+            <button class="small-btn danger" onclick="deleteStep(${step.id})">Delete</button>
+          </div>
+        `;
+
+        stepsList.appendChild(div);
+      });
+
+      totalTimeEl.textContent = `Total: ${formatTime(total)}`;
+    }
+
+    function previewStep(index) {
+      const step = routine[index];
+      if (!step) return;
+
+      playBeep();
+      speakStep(step);
+    }
+
+    function moveStep(index, direction) {
+      const newIndex = index + direction;
+
+      if (newIndex < 0 || newIndex >= routine.length) return;
+
+      const temp = routine[index];
+      routine[index] = routine[newIndex];
+      routine[newIndex] = temp;
+
+      saveRoutine();
+      renderRoutine();
+      loadTodayRoutine();
+    }
+
+    function deleteStep(id) {
+      routine = routine.filter(step => step.id !== id);
+      saveRoutine();
+      renderRoutine();
+      loadTodayRoutine();
+    }
+
+    function clearRoutine() {
+      const confirmed = confirm("Clear your entire routine?");
+      if (!confirmed) return;
+
+      routine = [];
+      saveRoutine();
+      renderRoutine();
+      resetTimer();
+    }
+
+    function saveRoutine() {
+      localStorage.setItem("showerRoutine", JSON.stringify(routine));
+    }
+
+    function loadTodayRoutine() {
+      resetTimer();
+
+      const today = days[new Date().getDay()];
+      activeRoutine = routine.filter(step => step.days.includes(today));
+
+      if (activeRoutine.length === 0) {
+        currentStepEl.textContent = "No steps scheduled for today";
+        countdownEl.textContent = "00:00";
+        progressEl.style.width = "0%";
+        return;
+      }
+
+      currentIndex = 0;
+      remainingSeconds = activeRoutine[0].duration;
+      totalRoutineSeconds = activeRoutine.reduce((sum, step) => sum + step.duration, 0);
+      completedSeconds = 0;
+
+      updateDisplay();
+    }
+
+    function startTimer() {
+      if (activeRoutine.length === 0 || isRunning) return;
+
+      isRunning = true;
+
+      playBeep();
+      speakStep(activeRoutine[currentIndex]);
+
+      timer = setInterval(() => {
+        remainingSeconds--;
+        completedSeconds++;
+
+        if (remainingSeconds <= 0) {
+          currentIndex++;
+
+          if (currentIndex >= activeRoutine.length) {
+            finishRoutine();
+            return;
+          }
+
+          remainingSeconds = activeRoutine[currentIndex].duration;
+          playBeep();
+          speakStep(activeRoutine[currentIndex]);
+        }
+
+        updateDisplay();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timer);
+      isRunning = false;
+      speechSynthesis.cancel();
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      isRunning = false;
+      currentIndex = 0;
+      completedSeconds = 0;
+      speechSynthesis.cancel();
+
+      if (activeRoutine.length > 0) {
+        remainingSeconds = activeRoutine[0].duration;
+        updateDisplay();
+      } else {
+        remainingSeconds = 0;
+        currentStepEl.textContent = "No routine loaded";
+        countdownEl.textContent = "00:00";
+        progressEl.style.width = "0%";
+      }
+    }
+
+    function finishRoutine() {
+      clearInterval(timer);
+      isRunning = false;
+      playBeep();
+
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        const doneMessage = new SpeechSynthesisUtterance("Shower routine complete.");
+        doneMessage.rate = 0.95;
+        doneMessage.volume = 1;
+        speechSynthesis.speak(doneMessage);
+      }
+
+      currentStepEl.textContent = "Routine complete. Lock in.";
+      countdownEl.textContent = "00:00";
+      progressEl.style.width = "100%";
+    }
+
+    function updateDisplay() {
+      const step = activeRoutine[currentIndex];
+
+      if (!step) return;
+
+      currentStepEl.textContent = `Step ${currentIndex + 1} of ${activeRoutine.length}: ${step.name}`;
+      countdownEl.textContent = formatTime(remainingSeconds);
+
+      const progressPercent = totalRoutineSeconds > 0
+        ? (completedSeconds / totalRoutineSeconds) * 100
+        : 0;
+
+      progressEl.style.width = `${Math.min(progressPercent, 100)}%`;
+    }
+
+    function playBeep() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContext) return;
+
+      const audioCtx = new AudioContext();
+      const oscillator = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = 880;
+
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+
+      oscillator.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.45);
+    }
+
+    function speakStep(step) {
+      if (!("speechSynthesis" in window)) return;
+
+      speechSynthesis.cancel();
+
+      const message = step.voiceNote
+        ? step.voiceNote
+        : `${step.name}. ${formatTimeForSpeech(step.duration)}.`;
+
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+
+      speechSynthesis.speak(utterance);
+    }
+
+    function testSound() {
+      playBeep();
+
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        const testMessage = new SpeechSynthesisUtterance("Sound test. Shower Flow is ready.");
+        testMessage.rate = 0.95;
+        testMessage.volume = 1;
+        speechSynthesis.speak(testMessage);
+      } else {
+        alert("Voice speech is not supported in this browser.");
+      }
+    }
+
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function formatTimeForSpeech(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+
+      if (mins > 0 && secs > 0) {
+        return `${mins} minute${mins === 1 ? "" : "s"} and ${secs} second${secs === 1 ? "" : "s"}`;
+      }
+
+      if (mins > 0) {
+        return `${mins} minute${mins === 1 ? "" : "s"}`;
+      }
+
+      return `${secs} second${secs === 1 ? "" : "s"}`;
+    }
+
+    function escapeHTML(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
